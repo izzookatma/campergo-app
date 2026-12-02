@@ -2,9 +2,11 @@ import Svg, { Circle, ClipPath, Defs, G, Line, Path, Rect } from "react-native-s
 
 // Stessa bussola del sito (vedi IconaBussolaLogo in src/App.jsx), portata
 // in SVG vero per React Native: nessun quadrato di sfondo, solo il cerchio.
-export default function IconaBussolaLogo({ size = 80 }) {
+export default function IconaBussolaLogo({ size = 80, senzaAgo = false, soloAgo = false }) {
   return (
     <Svg width={size} height={size} viewBox="-80 -80 160 160">
+      {!soloAgo && (
+        <>
       <Defs>
         <ClipPath id="ng-badge-quadrante">
           <Circle r={72} />
@@ -29,10 +31,16 @@ export default function IconaBussolaLogo({ size = 80 }) {
         <Line x1={68} y1={0} x2={56} y2={0} />
       </G>
       <Circle r={72} fill="none" stroke="#0E3A53" strokeWidth={5} />
+        </>
+      )}
+      {!senzaAgo && (
+        <>
       <Path d="M0,54 L10.5,0 L0,-6 L-10.5,0 Z" fill="#0E3A53" />
       <Path d="M0,-54 L10.5,0 L0,6 L-10.5,0 Z" fill="#E08A3E" />
       <Circle r={7} fill="#0E3A53" />
       <Circle r={2.7} fill="#F7FAFB" />
+        </>
+      )}
     </Svg>
   );
 }

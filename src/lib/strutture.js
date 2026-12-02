@@ -689,6 +689,16 @@ function formattaOrario(t) {
   return t ? t.slice(0, 5) : null;
 }
 
+// Una singola struttura (campeggi_pubblici) da un id: serve ai link in ingresso
+// (naturago://esplora?apri=ID, da Girotappa e dal sito) per aprire subito la Scheda.
+export async function caricaStrutturaPerId(id) {
+  const n = Number(id);
+  if (!n) return null;
+  const { data, error } = await supabase.from("campeggi_pubblici").select(COLONNE_CAMPEGGIO).eq("id", n).maybeSingle();
+  if (error) throw error;
+  return data ? normalizzaCampeggio(data) : null;
+}
+
 // Dettaglio completo per la Scheda: le liste caricano solo i campi
 // essenziali (payload leggero), qui si va a prendere tutto il resto solo
 // per la struttura che si sta davvero guardando.

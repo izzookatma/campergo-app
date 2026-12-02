@@ -44,6 +44,7 @@ import ConversazioneScreen from "./src/screens/ConversazioneScreen";
 import BannerOffline from "./src/components/BannerOffline";
 import ErrorBoundary from "./src/components/ErrorBoundary";
 import SchermataAvvio from "./src/screens/SchermataAvvio";
+import SchermataIniziale from "./src/components/SchermataIniziale";
 import AccediScreen from "./src/screens/AccediScreen";
 import BlogScreen from "./src/screens/BlogScreen";
 import ArticoloBlogScreen from "./src/screens/ArticoloBlogScreen";
@@ -250,6 +251,7 @@ function IconaTab({ nome, focused, color }) {
 
 function ContenutoApp() {
   const { caricamento } = useAuth();
+  const [splash, setSplash] = useState(true);
   const t = useT();
   const { c, scuro } = useTema();
   const temaNavigazione = {
@@ -287,6 +289,7 @@ function ContenutoApp() {
     return () => iscrizione.remove();
   }, []);
 
+  if (splash) return <SchermataIniziale onFine={() => setSplash(false)} />;
   if (caricamento) {
     return <SchermataAvvio />;
   }

@@ -31,7 +31,7 @@
     },
     "android": {
       "package": "it.naturago.app",
-      "versionCode": 26,
+      "versionCode": 29,
       "googleServicesFile": "./google-services.json",
       "config": {
         "googleMaps": {

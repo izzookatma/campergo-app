@@ -14,7 +14,7 @@ import { Gruppo, Riga } from "../components/ui/Gruppo";
 import SelettoreDate from "../components/SelettoreDate";
 import { etichettaData, numeroNotti } from "../lib/periodo";
 import CaroselloInEvidenza from "../components/CaroselloInEvidenza";
-import { cercaStrutture, caricaStrutture } from "../lib/strutture";
+import { cercaStrutture, caricaStrutture, caricaStrutturaPerId } from "../lib/strutture";
 import { REGIONI_ITALIANE } from "../lib/regioni";
 import { caricaRicercheRecenti, salvaRicercaRecente, cancellaRicercheRecenti } from "../lib/ricercheRecenti";
 import { useT } from "../i18n/i18n";
@@ -85,7 +85,7 @@ function useSezioni(c, t) {
   ];
 }
 
-export default function EsploraHubScreen({ navigation }) {
+export default function EsploraHubScreen({ navigation, route }) {
   const { c, spazio, raggio } = useTema();
   const styles = useEstili(c, spazio, raggio);
   const t = useT();
@@ -96,6 +96,24 @@ export default function EsploraHubScreen({ navigation }) {
   const [inEvidenza, setInEvidenza] = useState([]);
   const ora = new Date().getHours();
   const saluto = t(ora < 12 ? "hub.saluto.mattina" : ora < 18 ? "hub.saluto.pomeriggio" : "hub.saluto.sera");
+
+  // Link diretto alla scheda (naturago://esplora?apri=ID o https://naturago.it/esplora?apri=ID,
+  // per esempio da Girotappa): si apre subito la Scheda invece di fermarsi qui.
+  const idDaApri = route?.params?.apri;
+  useEffect(() => {
+    if (!idDaApri) return;
+    let annullato = false;
+    caricaStrutturaPerId(idDaApri)
+      .then((struttura) => {
+        if (annullato || !struttura) return;
+        navigation.setParams({ apri: undefined });
+        navigation.navigate("Scheda", { struttura });
+      })
+      .catch((e) => console.error("Errore nell'aprire la scheda dal link:", e));
+    return () => {
+      annullato = true;
+    };
+  }, [idDaApri, navigation]);
 
   // Luoghi in evidenza: le strutture meglio piazzate che hanno una foto.
   useEffect(() => {
