@@ -1,9 +1,10 @@
 import { supabase } from "./supabase";
 import { COLONNE_CAMPEGGIO, ETICHETTE_TIPO, normalizzaCampeggio } from "./strutture";
+import { confrontaPerInizio } from "./dateEventi";
 
 // Eventi in programma della struttura (stesse due tabelle del sito: eventi
 // organizzati dalla struttura e schede culturali legate al campeggio), già
-// ordinati per data. Colonne esplicite: l'email non è leggibile dal pubblico.
+// ordinati per data, quelli senza data in coda. Colonne esplicite: l'email non è leggibile dal pubblico.
 export async function caricaEventiStruttura(campeggioId) {
   const adesso = new Date().toISOString();
   const [a, b] = await Promise.all([
@@ -19,13 +20,13 @@ export async function caricaEventiStruttura(campeggioId) {
       .select("id, titolo, descrizione, data_ora")
       .eq("campeggio_id", campeggioId)
       .eq("stato", "approvato")
-      .gte("data_ora", adesso)
+      .or(`data_ora.is.null,data_ora.gte.${adesso}`)
       .order("data_ora"),
   ]);
   if (a.error) throw a.error;
   const daStruttura = (a.data || []).map((e) => ({ ...e, inizio: e.data_inizio, fine: e.data_fine }));
   const culturali = (b.data || []).map((e) => ({ id: `c${e.id}`, titolo: e.titolo, descrizione: e.descrizione, inizio: e.data_ora, fine: null, gratuito: null, prezzo: null }));
-  return [...daStruttura, ...culturali].sort((x, y) => String(x.inizio).localeCompare(String(y.inizio)));
+  return [...daStruttura, ...culturali].sort(confrontaPerInizio);
 }
 
 // "Altre strutture" dello stesso tipo e della stessa regione (la regione è

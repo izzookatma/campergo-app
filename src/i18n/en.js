@@ -1,4 +1,5 @@
 export default {
+  "evento.dataDaConfermare": "Date to be confirmed",
   "comune.chiudi": "Close",
   "comune.erroreCaricamento": "Couldn't load the data. Check your connection.",
   "comune.offline": "You're offline: some content may not load.",

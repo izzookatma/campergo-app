@@ -1,4 +1,5 @@
 export default {
+  "evento.dataDaConfermare": "Date à confirmer",
   "comune.chiudi": "Fermer",
   "comune.erroreCaricamento": "Impossible de charger les données. Vérifiez votre connexion.",
   "comune.offline": "Vous êtes hors ligne : certains contenus peuvent ne pas se charger.",

@@ -4,6 +4,7 @@ import { useTema } from "../../theme/tema";
 import ImmagineConRiserva from "../ImmagineConRiserva";
 import { Molla } from "../ui/Molla";
 import { vibraLeggera } from "../../lib/vibrazione";
+import { useT } from "../../i18n/i18n";
 
 const GIORNI = { 1: "lunedì", 2: "martedì", 3: "mercoledì", 4: "giovedì", 5: "venerdì", 6: "sabato", 7: "domenica" };
 const ora = (v) => (v ? String(v).slice(0, 5) : null);
@@ -12,6 +13,7 @@ const euro = (n) => `€${Number(n).toFixed(2).replace(".", ",")}`;
 export function EventiStruttura({ eventi }) {
   const { c } = useTema();
   const styles = useEstili(c);
+  const t = useT();
   if (!eventi?.length) return null;
   const fmt = (iso, opz) => new Date(iso).toLocaleString("it-IT", opz);
   return (
@@ -20,13 +22,19 @@ export function EventiStruttura({ eventi }) {
       {eventi.map((e) => (
         <View key={e.id} style={styles.evento}>
           <View style={styles.data}>
-            <Text style={styles.dataGiorno}>{new Date(e.inizio).getDate()}</Text>
-            <Text style={styles.dataMese}>{fmt(e.inizio, { month: "short" })}</Text>
+            {e.inizio ? (
+              <>
+                <Text style={styles.dataGiorno}>{new Date(e.inizio).getDate()}</Text>
+                <Text style={styles.dataMese}>{fmt(e.inizio, { month: "short" })}</Text>
+              </>
+            ) : (
+              <Ionicons name="calendar-outline" size={22} color={c.testoSecondario} />
+            )}
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.eventoTitolo}>{e.titolo}</Text>
             <Text style={styles.eventoQuando}>
-              {fmt(e.inizio, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+              {e.inizio ? fmt(e.inizio, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : t("evento.dataDaConfermare")}
               {e.fine ? ` – ${fmt(e.fine, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : ""}
               {e.gratuito ? " · Gratuito" : e.prezzo != null ? ` · ${euro(e.prezzo)}` : ""}
             </Text>

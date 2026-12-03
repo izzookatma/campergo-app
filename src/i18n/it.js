@@ -2,6 +2,7 @@
 // che manca in un'altra lingua mostra questo testo italiano (mai una chiave
 // nuda), così una schermata tradotta solo in parte resta leggibile.
 export default {
+  "evento.dataDaConfermare": "Data da confermare",
   "comune.chiudi": "Chiudi",
   "comune.erroreCaricamento": "Non riesco a caricare i dati. Controlla la connessione.",
   "comune.offline": "Sei offline: alcuni contenuti potrebbero non caricarsi.",

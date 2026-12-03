@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import { distanzaKm } from "./geo";
 import { conCache } from "./cacheOffline";
+import { eventoNonPassato } from "./dateEventi";
 
 // Musei, Borghi e Attività locali vivono nella stessa tabella del sito
 // `eventi_campeggio` (le "schede culturali" di CLAUDE.md), distinte dalla
@@ -117,7 +118,7 @@ async function caricaCulturaVicinaRete({ lat, lng, escludiCampeggioId, limite = 
   const ora = new Date();
   return (data || [])
     .filter((e) => e.campeggio_id !== escludiCampeggioId)
-    .filter((e) => e.categoria !== "eventi" || new Date(e.data_ora) >= ora)
+    .filter((e) => e.categoria !== "eventi" || eventoNonPassato(e.data_ora, ora))
     .map((e) => ({ ...normalizzaSchedaCulturale(e), distanzaKm: distanzaKm(lat, lng, Number(e.lat), Number(e.lng)) }))
     .filter((e) => e.distanzaKm <= RAGGIO_CULTURA_STRUTTURA_KM)
     .sort((a, b) => a.distanzaKm - b.distanzaKm)

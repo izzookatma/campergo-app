@@ -186,8 +186,10 @@ export default function SchedaCulturaleScreen({ route, navigation }) {
           {(scheda.citta || scheda.regione) && (
             <Text style={styles.localita}>{[scheda.citta, scheda.regione].filter(Boolean).join(", ")}</Text>
           )}
-          {scheda.categoria === "eventi" && scheda.dataOra && (
-            <Text style={[styles.localita, { fontWeight: "700", color: meta.colore }]}>{formattaDataEvento(scheda.dataOra)}</Text>
+          {scheda.categoria === "eventi" && (
+            <Text style={[styles.localita, { fontWeight: "700", color: meta.colore }]}>
+              {scheda.dataOra ? formattaDataEvento(scheda.dataOra) : t("evento.dataDaConfermare")}
+            </Text>
           )}
 
           {scheda.descrizione ? <Text style={styles.descrizione}>{scheda.descrizione}</Text> : null}

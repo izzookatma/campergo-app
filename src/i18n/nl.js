@@ -1,4 +1,5 @@
 export default {
+  "evento.dataDaConfermare": "Datum nog te bevestigen",
   "comune.chiudi": "Sluiten",
   "comune.erroreCaricamento": "Kan de gegevens niet laden. Controleer je verbinding.",
   "comune.offline": "Je bent offline: sommige inhoud wordt mogelijk niet geladen.",
