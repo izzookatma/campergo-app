@@ -11,6 +11,7 @@ import ImmagineConRiserva from "../components/ImmagineConRiserva";
 import ScheletroCard from "../components/ScheletroCard";
 import Chip from "../components/ui/Chip";
 import { useT } from "../i18n/i18n";
+import { useBloccati } from "../lib/moderazione";
 
 export default function MercatinoScreen({ navigation }) {
   const { c, spazio, raggio } = useTema();
@@ -19,7 +20,9 @@ export default function MercatinoScreen({ navigation }) {
   const FILTRI_CATEGORIA = [{ chiave: "", etichetta: t("mercatino.tutte") }, ...Object.entries(CATEGORIE_MERCATINO).map(([chiave, etichetta]) => ({ chiave, etichetta }))];
   const { session } = useAuth();
   const [vista, setVista] = useState("tutti");
-  const [annunci, setAnnunci] = useState([]);
+  const [tuttiGliAnnunci, setAnnunci] = useState([]);
+  const { insieme: bloccati } = useBloccati();
+  const annunci = tuttiGliAnnunci.filter((a) => !bloccati.has(a.venditore_id));
   const [caricamento, setCaricamento] = useState(true);
   const [categoria, setCategoria] = useState("");
   const [citta, setCitta] = useState("");

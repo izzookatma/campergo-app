@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import TastoGirotappa from "../components/TastoGirotappa";
 import PulsanteAggiungiAlPercorso from "../components/vacanza/PulsanteAggiungiAlPercorso";
 import { luogoDaItinerario } from "../lib/bozzaVacanza";
 import { View, Text, StyleSheet, Pressable, ScrollView, ActivityIndicator, Alert } from "react-native";
@@ -28,6 +29,8 @@ import ModuloRecensione from "../components/ModuloRecensione";
 import ImmagineConRiserva from "../components/ImmagineConRiserva";
 import RigaStelle from "../components/ui/RigaStelle";
 import { useT } from "../i18n/i18n";
+import { useBloccati } from "../lib/moderazione";
+import MenuModerazione from "../components/MenuModerazione";
 import { apriLink } from "../lib/linkEsterni";
 import StatoErrore from "../components/ui/StatoErrore";
 
@@ -48,7 +51,9 @@ export default function ItinerarioDettaglioScreen({ route, navigation }) {
   const [tentativo, setTentativo] = useState(0);
   const [daCacheOffline, setDaCacheOffline] = useState(false);
   const [salvatoOffline, setSalvatoOffline] = useState(false);
-  const [recensioni, setRecensioni] = useState([]);
+  const [tutteLeRecensioni, setRecensioni] = useState([]);
+  const { insieme: utentiBloccati } = useBloccati();
+  const recensioni = tutteLeRecensioni.filter((r) => !utentiBloccati.has(r.clienteId));
   const [mostraModuloRecensione, setMostraModuloRecensione] = useState(false);
 
   useEffect(() => {
@@ -276,6 +281,8 @@ export default function ItinerarioDettaglioScreen({ route, navigation }) {
             </View>
           )}
 
+          <TastoGirotappa id={itinerario.id} tipo="itinerario" />
+
           <View style={styles.sezioneRecensioni}>
             <View style={styles.recensioniIntestazione}>
               <Text style={styles.sezioneTitolo}>{t("recensioni.titolo")}{recensioni.length > 0 ? ` (${recensioni.length})` : ""}</Text>
@@ -319,7 +326,10 @@ export default function ItinerarioDettaglioScreen({ route, navigation }) {
                 <View key={r.id} style={styles.recensioneCard}>
                   <View style={styles.recensioneIntestazione}>
                     <Text style={styles.recensioneNome}>{r.nomeCliente}</Text>
-                    <RigaStelle punteggio={r.punteggio} />
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                      <RigaStelle punteggio={r.punteggio} />
+                      <MenuModerazione tipo="recensione" riferimento={r.id} utenteId={r.clienteId} nome={r.nomeCliente} />
+                    </View>
                   </View>
                   <Text style={styles.recensioneData}>{formattaData(r.creatoIl)}</Text>
                   <Text style={styles.recensioneTesto}>{r.testo}</Text>

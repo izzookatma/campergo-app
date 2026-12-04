@@ -33,6 +33,9 @@ import OffertePromoScheda from "../components/scheda/OffertePromoScheda";
 import { caricaOffertePromo, caricaPeriodiStruttura, miglioreOffertaStruttura } from "../lib/offertePromo";
 import PrezzoScontato from "../components/ui/PrezzoScontato";
 import { useT } from "../i18n/i18n";
+import TastoGirotappa from "../components/TastoGirotappa";
+import { useBloccati } from "../lib/moderazione";
+import MenuModerazione from "../components/MenuModerazione";
 
 const ALTEZZA_HERO = 340;
 
@@ -87,7 +90,9 @@ export default function SchedaScreen({ route, navigation }) {
   const [scrollY] = useState(() => new Animated.Value(0));
   const [fotoAperta, setFotoAperta] = useState(null);
   const [preferito, setPreferito] = useState(false);
-  const [recensioni, setRecensioni] = useState([]);
+  const [tutteLeRecensioni, setRecensioni] = useState([]);
+  const { insieme: utentiBloccati } = useBloccati();
+  const recensioni = tutteLeRecensioni.filter((r) => !utentiBloccati.has(r.clienteId));
   const [caricandoRecensioni, setCaricandoRecensioni] = useState(false);
   const [mostraModuloRecensione, setMostraModuloRecensione] = useState(false);
   const [dettaglio, setDettaglio] = useState(null);
@@ -320,6 +325,9 @@ export default function SchedaScreen({ route, navigation }) {
               testo={dettaglio.notaVerifica || t("scheda.datiDaVerificare")}
             />
           )}
+          {(struttura.origine === "campeggi_pubblici" || struttura.origine === "rifugi") && (
+            <TastoGirotappa id={struttura.idOriginale} tipo={struttura.origine === "rifugi" ? "rifugio" : "naturago"} />
+          )}
           {struttura.descrizione ? <Text style={styles.descrizione}>{struttura.descrizione}</Text> : null}
           {dettaglio?.descrizioneEstesa && dettaglio.descrizioneEstesa !== struttura.descrizione ? (
             <Text style={styles.descrizione}>{dettaglio.descrizioneEstesa}</Text>
@@ -551,7 +559,10 @@ export default function SchedaScreen({ route, navigation }) {
                 <View key={r.id} style={styles.recensioneCard}>
                   <View style={styles.recensioneIntestazione}>
                     <Text style={styles.recensioneNome}>{r.nomeCliente}</Text>
-                    <RigaStelle punteggio={r.punteggio} />
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                      <RigaStelle punteggio={r.punteggio} />
+                      <MenuModerazione tipo="recensione" riferimento={r.id} utenteId={r.clienteId} nome={r.nomeCliente} />
+                    </View>
                   </View>
                   <Text style={styles.recensioneData}>{formattaData(r.creatoIl)}</Text>
                   <Text style={styles.recensioneTesto}>{r.testo}</Text>

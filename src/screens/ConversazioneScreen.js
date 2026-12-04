@@ -8,6 +8,8 @@ import { useAuth } from "../context/AuthContext";
 import { caricaMessaggi, inviaMessaggio } from "../lib/mercatino";
 import { messaggioErroreComprensibile } from "../lib/erroriComprensibili";
 import { useT } from "../i18n/i18n";
+import { useBloccati } from "../lib/moderazione";
+import MenuModerazione from "../components/MenuModerazione";
 
 export default function ConversazioneScreen({ route, navigation }) {
   const { c, spazio, raggio } = useTema();
@@ -20,6 +22,9 @@ export default function ConversazioneScreen({ route, navigation }) {
   const [testo, setTesto] = useState("");
   const [inviando, setInviando] = useState(false);
   const listaRef = useRef(null);
+  const { insieme, sblocca } = useBloccati();
+  const bloccato = insieme.has(conversazione.controparteId);
+  const nomeControparte = messaggi.find((m) => m.mittente_id === conversazione.controparteId)?.nome_mittente;
 
   const carica = useCallback(() => {
     caricaMessaggi(conversazione.annuncioId, conversazione.controparteId, session.user.id)
@@ -54,7 +59,10 @@ export default function ConversazioneScreen({ route, navigation }) {
     } catch (e) {
       console.error("Errore nell'invio del messaggio:", e);
       // Il testo resta nel campo: si può riprovare senza riscriverlo.
-      Alert.alert(t("mercatino.erroreInvioTitolo"), messaggioErroreComprensibile(e, t("mercatino.erroreInvioTitolo")));
+      Alert.alert(
+        t("mercatino.erroreInvioTitolo"),
+        e?.code === "42501" ? t("moderazione.nonPuoiScrivere") : messaggioErroreComprensibile(e, t("mercatino.erroreInvioTitolo"))
+      );
     } finally {
       setInviando(false);
     }
@@ -70,7 +78,7 @@ export default function ConversazioneScreen({ route, navigation }) {
           <Text style={styles.titolo} numberOfLines={1}>
             {conversazione.annuncioTitolo}
           </Text>
-          <View style={{ width: 20 }} />
+          <MenuModerazione tipo="utente" riferimento={conversazione.annuncioId} utenteId={conversazione.controparteId} nome={nomeControparte} />
         </View>
 
         {caricamento ? (
@@ -93,19 +101,32 @@ export default function ConversazioneScreen({ route, navigation }) {
           />
         )}
 
-        <View style={styles.barraInvio}>
-          <TextInput
-            style={styles.campo}
-            placeholder={t("mercatino.placeholderMessaggio")}
-            placeholderTextColor={c.testoSecondario}
-            value={testo}
-            onChangeText={setTesto}
-            multiline
-          />
-          <Pressable style={styles.pulsanteInvia} onPress={invia} disabled={inviando || !testo.trim()}>
-            <Ionicons name="send" size={16} color={c.sulPrimario} />
-          </Pressable>
-        </View>
+        {bloccato ? (
+          <View style={[styles.barraInvio, { flexDirection: "column", alignItems: "center" }]}>
+            <Text style={styles.bollaTesto}>{t("moderazione.haiBloccato")}</Text>
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={10}
+              onPress={() => sblocca(conversazione.controparteId).catch((e) => Alert.alert(t("moderazione.erroreBlocco"), messaggioErroreComprensibile(e)))}
+            >
+              <Text style={[styles.bollaTesto, { color: c.primario, fontWeight: "800" }]}>{t("moderazione.sblocca")}</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.barraInvio}>
+            <TextInput
+              style={styles.campo}
+              placeholder={t("mercatino.placeholderMessaggio")}
+              placeholderTextColor={c.testoSecondario}
+              value={testo}
+              onChangeText={setTesto}
+              multiline
+            />
+            <Pressable style={styles.pulsanteInvia} onPress={invia} disabled={inviando || !testo.trim()}>
+              <Ionicons name="send" size={16} color={c.sulPrimario} />
+            </Pressable>
+          </View>
+        )}
       </SafeAreaView>
     </KeyboardAvoidingView>
   );

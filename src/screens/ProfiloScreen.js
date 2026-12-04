@@ -38,6 +38,7 @@ function vociMenu(t) {
     { icona: "create-outline", testo: t("vacanza.titolo"), azione: "naviga", schermo: "CreaVacanza" },
     { icona: "map-outline", testo: t("profilo.iMieiPianiViaggio"), azione: "naviga", schermo: "PianiSalvati" },
     { icona: "flag-outline", testo: t("profilo.segnalaStruttura"), azione: "naviga", schermo: "MieSegnalazioni" },
+    { icona: "ban-outline", testo: t("moderazione.utentiBloccati"), azione: "naviga", schermo: "UtentiBloccati" },
     { icona: "cloud-download-outline", testo: t("profilo.itinerariOffline"), azione: "naviga", schermo: "ItinerariOffline" },
     {
       icona: "notifications-outline",

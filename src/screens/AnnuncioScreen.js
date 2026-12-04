@@ -7,6 +7,8 @@ import { useAuth } from "../context/AuthContext";
 import { CATEGORIE_MERCATINO, STATO_PRODOTTO_META, inviaMessaggio } from "../lib/mercatino";
 import ImmagineConRiserva from "../components/ImmagineConRiserva";
 import { useT } from "../i18n/i18n";
+import { useBloccati } from "../lib/moderazione";
+import MenuModerazione from "../components/MenuModerazione";
 
 function formattaData(iso) {
   return new Date(iso).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
@@ -23,6 +25,7 @@ export default function AnnuncioScreen({ route, navigation }) {
   const [inviato, setInviato] = useState(false);
 
   const propio = session?.user?.id === annuncio.venditore_id;
+  const bloccato = useBloccati().insieme.has(annuncio.venditore_id);
 
   const invia = async () => {
     if (!testo.trim()) return;
@@ -39,7 +42,7 @@ export default function AnnuncioScreen({ route, navigation }) {
       setTesto("");
     } catch (e) {
       console.error("Errore nell'invio del messaggio:", e);
-      Alert.alert(t("mercatino.erroreInvioTitolo"), t("comune.riprovaTraPoco"));
+      Alert.alert(t("mercatino.erroreInvioTitolo"), e?.code === "42501" ? t("moderazione.nonPuoiScrivere") : t("comune.riprovaTraPoco"));
     } finally {
       setInviando(false);
     }
@@ -97,6 +100,8 @@ export default function AnnuncioScreen({ route, navigation }) {
             <Text style={styles.avvisoTesto}>{t("mercatino.avvisoSicurezza")}</Text>
           </View>
 
+          {!propio && bloccato && <Text style={styles.inviatoTesto}>{t("moderazione.haiBloccato")}</Text>}
+
           {!propio && !session && (
             <Pressable
               style={styles.pulsanteInvia}
@@ -106,7 +111,7 @@ export default function AnnuncioScreen({ route, navigation }) {
             </Pressable>
           )}
 
-          {!propio && session && (
+          {!propio && session && !bloccato && (
             <View style={styles.contatta}>
               {inviato ? (
                 <Text style={styles.inviatoTesto}>{t("mercatino.messaggioInviato")}</Text>
@@ -132,6 +137,14 @@ export default function AnnuncioScreen({ route, navigation }) {
               )}
             </View>
           )}
+
+          <MenuModerazione
+            variante="righe"
+            tipo="annuncio"
+            riferimento={annuncio.id}
+            utenteId={annuncio.venditore_id}
+            nome={annuncio.nome_venditore}
+          />
         </View>
       </ScrollView>
     </View>

@@ -9,6 +9,7 @@ import { caricaConversazioni } from "../lib/mercatino";
 import ImmagineConRiserva from "../components/ImmagineConRiserva";
 import ScheletroCard from "../components/ScheletroCard";
 import { useT } from "../i18n/i18n";
+import { useBloccati } from "../lib/moderazione";
 
 function formattaData(iso) {
   const data = new Date(iso);
@@ -26,6 +27,7 @@ export default function MessaggiScreen({ navigation }) {
   const { session } = useAuth();
   const [conversazioni, setConversazioni] = useState([]);
   const [caricamento, setCaricamento] = useState(true);
+  const { elenco: bloccati, insieme } = useBloccati();
 
   useFocusEffect(
     useCallback(() => {
@@ -83,7 +85,7 @@ export default function MessaggiScreen({ navigation }) {
                   {item.annuncioTitolo}
                 </Text>
                 <Text style={styles.cardMessaggio} numberOfLines={1}>
-                  {item.ultimoMessaggio}
+                  {insieme.has(item.controparteId) ? t("moderazione.bloccatoEtichetta") : item.ultimoMessaggio}
                 </Text>
               </View>
               <View style={{ alignItems: "flex-end", gap: 4 }}>
@@ -97,6 +99,14 @@ export default function MessaggiScreen({ navigation }) {
             </Pressable>
           )}
         />
+      )}
+
+      {bloccati.length > 0 && (
+        <Pressable accessibilityRole="button" style={{ alignItems: "center", paddingVertical: 14 }} onPress={() => navigation.navigate("UtentiBloccati")}>
+          <Text style={[styles.vuotoTesto, { color: c.primario, fontWeight: "700" }]}>
+            {t("moderazione.utentiBloccati")} ({bloccati.length})
+          </Text>
+        </Pressable>
       )}
     </SafeAreaView>
   );

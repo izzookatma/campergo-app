@@ -41,6 +41,7 @@ import AnnuncioScreen from "./src/screens/AnnuncioScreen";
 import NuovoAnnuncioScreen from "./src/screens/NuovoAnnuncioScreen";
 import MessaggiScreen from "./src/screens/MessaggiScreen";
 import ConversazioneScreen from "./src/screens/ConversazioneScreen";
+import UtentiBloccatiScreen from "./src/screens/UtentiBloccatiScreen";
 import BannerOffline from "./src/components/BannerOffline";
 import ErrorBoundary from "./src/components/ErrorBoundary";
 import SchermataAvvio from "./src/screens/SchermataAvvio";
@@ -188,6 +189,7 @@ function ProfiloStackNavigator() {
       <ProfiloStack.Screen name="OfferteStruttura" component={OfferteStrutturaScreen} />
       <ProfiloStack.Screen name="RecensioniStruttura" component={RecensioniStrutturaScreen} />
       <ProfiloStack.Screen name="EliminaAccount" component={EliminaAccountScreen} />
+      <ProfiloStack.Screen name="UtentiBloccati" component={UtentiBloccatiScreen} />
       <ProfiloStack.Screen name="Faq" component={FaqScreen} />
       <ProfiloStack.Screen name="NuovaDomanda" component={NuovaDomandaScreen} />
       <ProfiloStack.Screen name="GiochiHub" component={GiochiHubScreen} />
@@ -209,6 +211,7 @@ function MercatinoStackNavigator() {
       <MercatinoStack.Screen name="NuovoAnnuncio" component={NuovoAnnuncioScreen} />
       <MercatinoStack.Screen name="Messaggi" component={MessaggiScreen} />
       <MercatinoStack.Screen name="Conversazione" component={ConversazioneScreen} />
+      <MercatinoStack.Screen name="UtentiBloccati" component={UtentiBloccatiScreen} />
     </MercatinoStack.Navigator>
   );
 }
